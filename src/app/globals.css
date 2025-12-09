@@ -1,26 +1,275 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+/* Salient-inspired Design System */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
+  --border: #e2e8f0;
+  --ring: #2563eb;
+  
+  /* Custom color variables */
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
+  --muted: #f8fafc;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #334155;
+  
+  /* Radius values */
+  --radius: 0.75rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--border);
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--background);
+  font-family: 'Inter', var(--font-geist-sans), system-ui, sans-serif;
+  font-feature-settings: "rlig" 1, "calt" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography Scale - Salient-inspired */
+.text-display-2xl { 
+  @apply text-7xl font-bold tracking-tight leading-none;
+}
+
+.text-display-xl { 
+  @apply text-6xl font-bold tracking-tight leading-none;
+}
+
+.text-display-lg { 
+  @apply text-5xl font-bold tracking-tight leading-tight;
+}
+
+.text-display-md { 
+  @apply text-4xl font-bold tracking-tight leading-tight;
+}
+
+.text-display-sm { 
+  @apply text-3xl font-bold tracking-tight leading-tight;
+}
+
+.text-heading-xl { 
+  @apply text-2xl font-semibold tracking-tight leading-tight;
+}
+
+.text-heading-lg { 
+  @apply text-xl font-semibold tracking-tight leading-normal;
+}
+
+.text-heading-md { 
+  @apply text-lg font-semibold leading-normal;
+}
+
+.text-body-lg { 
+  @apply text-lg font-normal leading-relaxed;
+}
+
+.text-body { 
+  @apply text-base font-normal leading-relaxed;
+}
+
+.text-body-sm { 
+  @apply text-sm font-normal leading-relaxed;
+}
+
+.text-caption { 
+  @apply text-xs font-medium tracking-wide uppercase leading-tight;
+}
+
+/* Custom Button Components - Salient Style */
+.btn {
+  @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-all duration-200 focus:outline-none disabled:pointer-events-none disabled:opacity-50 rounded-xl;
+}
+
+.btn-primary {
+  @apply bg-blue-600 text-white shadow-sm hover:bg-blue-700 active:bg-blue-800;
+}
+
+.btn-secondary {
+  @apply bg-slate-100 text-slate-900 shadow-sm hover:bg-slate-200 active:bg-slate-300;
+}
+
+.btn-outline {
+  @apply border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900 active:bg-slate-100;
+}
+
+.btn-ghost {
+  @apply text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200;
+}
+
+.btn-destructive {
+  @apply bg-red-500 text-white shadow-sm hover:bg-red-600 active:bg-red-700;
+}
+
+.btn-sm {
+  @apply h-8 px-3 text-xs;
+}
+
+.btn-lg {
+  @apply h-12 px-8 text-base;
+}
+
+.btn-xl {
+  @apply h-14 px-10 text-lg;
+}
+
+/* Pill-shaped buttons (Salient style) */
+.btn-pill {
+  @apply rounded-full;
+}
+
+/* Card Components */
+.card {
+  @apply bg-white border border-slate-200 shadow-sm rounded-xl;
+}
+
+.card-hover {
+  @apply bg-white border border-slate-200 shadow-sm rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+}
+
+.card-header {
+  @apply p-6 pb-0;
+}
+
+.card-content {
+  @apply p-6;
+}
+
+.card-footer {
+  @apply px-6 pb-6;
+}
+
+/* Form Components */
+.input {
+  @apply flex h-10 w-full border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:border-blue-600 disabled:cursor-not-allowed disabled:opacity-50 rounded-xl;
+}
+
+.select {
+  @apply flex h-10 w-full border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:border-blue-600 disabled:cursor-not-allowed disabled:opacity-50 rounded-xl;
+}
+
+.textarea {
+  @apply flex min-h-[80px] w-full border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:border-blue-600 disabled:cursor-not-allowed disabled:opacity-50 rounded-xl;
+}
+
+.label {
+  @apply text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70;
+}
+
+/* Table Components */
+.table {
+  @apply w-full caption-bottom text-sm;
+}
+
+.table-header {
+  @apply border-b;
+}
+
+.table-header-cell {
+  @apply h-12 px-4 text-left align-middle font-medium text-slate-500 [&:has([role=checkbox])]:pr-0;
+}
+
+.table-body {
+  @apply [&_tr:last-child]:border-0;
+}
+
+.table-row {
+  @apply border-b transition-colors hover:bg-slate-50 data-[state=selected]:bg-slate-100;
+}
+
+.table-cell {
+  @apply p-4 align-middle [&:has([role=checkbox])]:pr-0;
+}
+
+/* Badge/Status Components */
+.badge {
+  @apply inline-flex items-center px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none rounded-lg;
+}
+
+.badge-default {
+  @apply bg-slate-100 text-slate-900 hover:bg-slate-200;
+}
+
+.badge-primary {
+  @apply bg-blue-600 text-white hover:bg-blue-700;
+}
+
+.badge-success {
+  @apply bg-emerald-500 text-white hover:bg-emerald-600;
+}
+
+.badge-warning {
+  @apply bg-amber-500 text-white hover:bg-amber-600;
+}
+
+.badge-destructive {
+  @apply bg-red-500 text-white hover:bg-red-600;
+}
+
+.badge-outline {
+  @apply border border-slate-300 text-slate-700 hover:bg-slate-50;
+}
+
+/* Navigation */
+.nav-link {
+  @apply inline-flex items-center px-3 py-2 text-sm font-medium transition-colors hover:bg-slate-100 hover:text-slate-900 focus:bg-slate-100 focus:text-slate-900 focus:outline-none disabled:pointer-events-none disabled:opacity-50 rounded-lg;
+}
+
+.nav-link-active {
+  @apply bg-blue-600 text-white hover:bg-blue-700;
+}
+
+/* Utility Classes */
+.container {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.animate-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.animate-out {
+  animation: fadeOut 0.3s ease-in-out forwards;
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Focus styles */
+.focus-visible:focus-visible {
+  @apply outline-2 outline-blue-600 outline-offset-2;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Selection styling */
+::selection {
+  background: rgb(37 99 235 / 0.2);
 }
