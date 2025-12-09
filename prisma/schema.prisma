@@ -1,0 +1,404 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// KUNDEN
+model Kunde {
+  id              String   @id @default(cuid())
+  kundennummer    String   @unique
+  firmenname      String
+  ansprechpartner String?
+  email           String   @unique
+  telefon         String?
+  strasse         String?
+  plz             String?
+  stadt           String?
+  land            String   @default("Deutschland")
+  rabattProzent    Decimal @default(0) @db.Decimal(5, 2)
+  zahlungszielTage Int     @default(30)
+  notizen String?
+  aktiv   Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  angebote   Angebot[]
+  auftraege  Auftrag[]
+  rechnungen Rechnung[]
+  @@map("kunden")
+}
+
+// ANGEBOTE
+model Angebot {
+  id            String @id @default(cuid())
+  angebotNummer String @unique
+  kundeId String
+  kunde   Kunde  @relation(fields: [kundeId], references: [id])
+  projektName        String
+  projektBeschreibung String?
+  startDatum   DateTime
+  endeDatum    DateTime
+  anzahlWochen Int
+  bruttoSumme   Decimal @db.Decimal(12, 2)
+  rabattProzent Decimal @default(0) @db.Decimal(5, 2)
+  rabattBetrag  Decimal @default(0) @db.Decimal(12, 2)
+  nettoSumme    Decimal @db.Decimal(12, 2)
+  mwstSatz      Decimal @default(19) @db.Decimal(5, 2)
+  mwstBetrag    Decimal @db.Decimal(12, 2)
+  gesamtSumme   Decimal @db.Decimal(12, 2)
+  status    AngebotStatus @default(ENTWURF)
+  gueltigBis DateTime
+  auftragId String?  @unique
+  auftrag   Auftrag? @relation(fields: [auftragId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  positionen AngebotPosition[]
+  @@map("angebote")
+}
+
+enum AngebotStatus {
+  ENTWURF
+  GESENDET
+  ANGENOMMEN
+  ABGELEHNT
+  ABGELAUFEN
+}
+
+model AngebotPosition {
+  id String @id @default(cuid())
+  angebotId String
+  angebot   Angebot @relation(fields: [angebotId], references: [id], onDelete: Cascade)
+  regionId String
+  region   Region @relation(fields: [regionId], references: [id])
+  plakatFormatId String
+  plakatFormat   PlakatFormat @relation(fields: [plakatFormatId], references: [id])
+  anzahlPlakate  Int
+  preisProPlakat Decimal @db.Decimal(10, 2)
+  gesamtPreis    Decimal @db.Decimal(12, 2)
+  beschreibung String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("angebot_positionen")
+}
+
+// AUFTRAEGE
+model Auftrag {
+  id            String @id @default(cuid())
+  auftragNummer String @unique
+  kundeId String
+  kunde   Kunde  @relation(fields: [kundeId], references: [id])
+  angebot Angebot?
+  projektName        String
+  projektBeschreibung String?
+  startDatum   DateTime
+  endeDatum    DateTime
+  anzahlWochen Int
+  bruttoSumme   Decimal @db.Decimal(12, 2)
+  rabattProzent Decimal @default(0) @db.Decimal(5, 2)
+  rabattBetrag  Decimal @default(0) @db.Decimal(12, 2)
+  nettoSumme    Decimal @db.Decimal(12, 2)
+  mwstSatz      Decimal @default(19) @db.Decimal(5, 2)
+  mwstBetrag    Decimal @db.Decimal(12, 2)
+  gesamtSumme   Decimal @db.Decimal(12, 2)
+  status AuftragStatus @default(OFFEN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  positionen    AuftragPosition[]
+  wochenPlanung WochenPlanung[]
+  rechnungen    Rechnung[]
+  @@map("auftraege")
+}
+
+enum AuftragStatus {
+  OFFEN
+  IN_BEARBEITUNG
+  ABGESCHLOSSEN
+  STORNIERT
+}
+
+model AuftragPosition {
+  id String @id @default(cuid())
+  auftragId String
+  auftrag   Auftrag @relation(fields: [auftragId], references: [id], onDelete: Cascade)
+  regionId String
+  region   Region @relation(fields: [regionId], references: [id])
+  plakatFormatId String
+  plakatFormat   PlakatFormat @relation(fields: [plakatFormatId], references: [id])
+  anzahlPlakateSoll Int
+  preisProPlakat    Decimal @db.Decimal(10, 2)
+  anzahlPlakateIst  Int     @default(0)
+  beschreibung String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  wochenZuweisungen WochenZuweisung[]
+  @@map("auftrag_positionen")
+}
+
+// WOCHENPLANUNG
+model WochenPlanung {
+  id String @id @default(cuid())
+  auftragId String
+  auftrag   Auftrag @relation(fields: [auftragId], references: [id], onDelete: Cascade)
+  jahr          Int
+  kalenderwoche Int
+  wochenStart   DateTime
+  wochenEnde    DateTime
+  status  WochenStatus @default(GEPLANT)
+  notizen String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  zuweisungen WochenZuweisung[]
+  @@unique([auftragId, jahr, kalenderwoche])
+  @@map("wochen_planung")
+}
+
+enum WochenStatus {
+  GEPLANT
+  IN_ARBEIT
+  ABGESCHLOSSEN
+  ABGERECHNET
+}
+
+model WochenZuweisung {
+  id String @id @default(cuid())
+  wochenPlanungId String
+  wochenPlanung   WochenPlanung @relation(fields: [wochenPlanungId], references: [id], onDelete: Cascade)
+  auftragPositionId String
+  auftragPosition   AuftragPosition @relation(fields: [auftragPositionId], references: [id], onDelete: Cascade)
+  plakatiererId String
+  plakatierer   Plakatierer @relation(fields: [plakatiererId], references: [id])
+  anzahlPlakateSoll Int
+  anzahlPlakateIst  Int             @default(0)
+  status            ZuweisungStatus @default(ZUGEWIESEN)
+  notizen           String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  abrechnungPositionId String?
+  abrechnungPosition   AbrechnungPosition? @relation(fields: [abrechnungPositionId], references: [id])
+  @@map("wochen_zuweisungen")
+}
+
+enum ZuweisungStatus {
+  ZUGEWIESEN
+  IN_ARBEIT
+  ERLEDIGT
+  ABGERECHNET
+}
+
+// PLAKATIERER
+model Plakatierer {
+  id             String @id @default(cuid())
+  personalNummer String @unique
+  vorname  String
+  nachname String
+  email    String? @unique
+  telefon  String?
+  strasse  String?
+  plz      String?
+  stadt    String?
+  iban     String?
+  bic      String?
+  bankName String?
+  steuerId String?
+  verguetungProPlakat Decimal @default(0) @db.Decimal(10, 2)
+  aktiv               Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  regionen     PlakatiererRegion[]
+  zuweisungen  WochenZuweisung[]
+  abrechnungen PlakatiererAbrechnung[]
+  @@map("plakatierer")
+}
+
+model PlakatiererRegion {
+  id String @id @default(cuid())
+  plakatiererId String
+  plakatierer   Plakatierer @relation(fields: [plakatiererId], references: [id], onDelete: Cascade)
+  regionId String
+  region   Region @relation(fields: [regionId], references: [id])
+  verguetungProPlakat Decimal? @db.Decimal(10, 2)
+  @@unique([plakatiererId, regionId])
+  @@map("plakatierer_regionen")
+}
+
+// STAMMDATEN
+model Region {
+  id         String  @id @default(cuid())
+  name       String  @unique
+  kuerzel    String? @unique
+  bundesland String?
+  aktiv      Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  angebotPositionen AngebotPosition[]
+  auftragPositionen AuftragPosition[]
+  plakatierer       PlakatiererRegion[]
+  @@map("regionen")
+}
+
+model PlakatFormat {
+  id           String  @id @default(cuid())
+  name         String  @unique
+  breite       Int?
+  hoehe        Int?
+  beschreibung String?
+  standardPreis Decimal @db.Decimal(10, 2)
+  aktiv         Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  angebotPositionen AngebotPosition[]
+  auftragPositionen AuftragPosition[]
+  @@map("plakat_formate")
+}
+
+// RECHNUNGEN
+model Rechnung {
+  id             String @id @default(cuid())
+  rechnungNummer String @unique
+  kundeId   String
+  kunde     Kunde    @relation(fields: [kundeId], references: [id])
+  auftragId String?
+  auftrag   Auftrag? @relation(fields: [auftragId], references: [id])
+  rechnungsDatum    DateTime @default(now())
+  faelligkeitsDatum DateTime
+  nettoSumme    Decimal @db.Decimal(12, 2)
+  mwstSatz      Decimal @default(19) @db.Decimal(5, 2)
+  mwstBetrag    Decimal @db.Decimal(12, 2)
+  bruttoSumme   Decimal @db.Decimal(12, 2)
+  rabattProzent Decimal @default(0) @db.Decimal(5, 2)
+  rabattBetrag  Decimal @default(0) @db.Decimal(12, 2)
+  bezahltAm       DateTime?
+  bezahlterBetrag Decimal?       @db.Decimal(12, 2)
+  status          RechnungStatus @default(ENTWURF)
+  notizen         String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  positionen RechnungPosition[]
+  @@map("rechnungen")
+}
+
+enum RechnungStatus {
+  ENTWURF
+  GESENDET
+  BEZAHLT
+  TEILWEISE_BEZAHLT
+  UEBERFAELLIG
+  STORNIERT
+}
+
+model RechnungPosition {
+  id String @id @default(cuid())
+  rechnungId String
+  rechnung   Rechnung @relation(fields: [rechnungId], references: [id], onDelete: Cascade)
+  beschreibung String
+  menge        Int
+  einzelpreis  Decimal @db.Decimal(10, 2)
+  gesamtpreis  Decimal @db.Decimal(12, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("rechnung_positionen")
+}
+
+// PLAKATIERER ABRECHNUNG
+model PlakatiererAbrechnung {
+  id               String @id @default(cuid())
+  abrechnungNummer String @unique
+  plakatiererId String
+  plakatierer   Plakatierer @relation(fields: [plakatiererId], references: [id])
+  jahr  Int
+  monat Int
+  vonDatum  DateTime
+  bisDatum  DateTime
+  gesamtPlakate Int
+  gesamtBetrag  Decimal          @db.Decimal(12, 2)
+  status        AbrechnungStatus @default(OFFEN)
+  ausgezahltAm  DateTime?
+  notizen       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  positionen AbrechnungPosition[]
+  @@unique([plakatiererId, jahr, monat])
+  @@map("plakatierer_abrechnungen")
+}
+
+enum AbrechnungStatus {
+  OFFEN
+  GEPRUEFT
+  FREIGEGEBEN
+  AUSGEZAHLT
+}
+
+model AbrechnungPosition {
+  id String @id @default(cuid())
+  abrechnungId String
+  abrechnung   PlakatiererAbrechnung @relation(fields: [abrechnungId], references: [id], onDelete: Cascade)
+  beschreibung        String
+  kalenderwoche       Int
+  anzahlPlakate       Int
+  verguetungProPlakat Decimal @db.Decimal(10, 2)
+  gesamtVerguetung    Decimal @db.Decimal(12, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  wochenZuweisungen WochenZuweisung[]
+  @@map("abrechnung_positionen")
+}
+
+// USER & AUTH
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String
+  rolle        UserRolle @default(MITARBEITER)
+  aktiv        Boolean   @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions Session[]
+  accounts Account[]
+  @@map("users")
+}
+
+enum UserRolle {
+  ADMIN
+  MANAGER
+  MITARBEITER
+  BUCHHALTER
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
